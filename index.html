@@ -3,10 +3,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Empresa</title>
+    <title>Autoescola Cristal - Orçamentos</title>
+    <style>
+        /* Estilos baseados no seu applyStyles() do Qt */
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f5f5f5; color: #333; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; width: 100%; max-width: 500px; padding: 25px; border-radius: 12px; shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 8px solid #1a2a6c; }
+        
+        h1 { color: #1a2a6c; text-align: center; font-size: 24px; margin-bottom: 5px; }
+        h2 { color: #1a2a6c; border-bottom: 2px solid #1a2a6c; padding-bottom: 10px; font-size: 18px; }
+        
+        .page { display: none; }
+        .active { display: block; }
+
+        button { 
+            width: 100%; padding: 15px; margin: 10px 0; border-radius: 8px; border: 1px solid #1a2a6c;
+            background: white; color: #1a2a6c; font-weight: bold; cursor: pointer; font-size: 16px;
+        }
+        button.primary { background: #1a2a6c; color: white; border: none; }
+        button.success { background: #27ae60; color: white; border: none; }
+        button.danger { background: #c0392b; color: white; border: none; }
+        
+        select, input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        
+        .result-box { border: 1px solid #1a2a6c; padding: 15px; margin-top: 20px; border-radius: 5px; background: #fff; }
+        .valor-final { background: #1a2a6c; color: white; padding: 15px; text-align: center; font-weight: bold; font-size: 20px; margin-top: 15px; border-radius: 5px; }
+        .taxa-detalhe { font-size: 14px; color: #555; line-height: 1.6; }
+    </style>
 </head>
 <body>
-    <h1>Bem-vindo ao site da minha empresa!</h1>
-    <p>Este site foi feito do zero e atualiza sozinho.</p>
+
+<div class="container">
+    <div id="page1" class="page active">
+        <h1>AUTOESCOLA CRISTAL</h1>
+        <p style="text-align: center;">Bem-vindo ao nosso sistema de orçamentos online. Rápido, fácil e transparente.</p>
+        <button class="primary" onclick="nextPage(2)">CONHECER OS PLANOS</button>
+    </div>
+
+    <div id="page2" class="page">
+        <h2>Selecione a Categoria</h2>
+        <button onclick="setCategoria(0, 'Categoria A')">Categoria A</button>
+        <button onclick="setCategoria(1, 'Categoria B')">Categoria B</button>
+        <button onclick="setCategoria(2, 'Categoria AB')">Categoria AB</button>
+        <button onclick="setCategoria(3, 'Inclusão A')">Inclusão A</button>
+        <button onclick="setCategoria(4, 'Inclusão B')">Inclusão B</button>
+        <button onclick="nextPage(1)">VOLTAR</button>
+    </div>
+
+    <div id="page3" class="page">
+        <h2>Escolha seu Pacote</h2>
+        <div id="divAulasA">
+            <label>Aulas de Moto (A):</label>
+            <select id="cbAulasA">
+                <option value="2">2 aulas</option>
+                <option value="4">4 aulas</option>
+                <option value="6">6 aulas</option>
+                <option value="8">8 aulas</option>
+                <option value="10">10 aulas</option>
+            </select>
+        </div>
+        <div id="divAulasB">
+            <label>Aulas de Carro (B):</label>
+            <select id="cbAulasB">
+                <option value="2">2 aulas</option>
+                <option value="4">4 aulas</option>
+                <option value="6">6 aulas</option>
+                <option value="8">8 aulas</option>
+                <option value="10">10 aulas</option>
+            </select>
+        </div>
+        <button class="primary" onclick="nextPage(4)">VER ORÇAMENTO</button>
+        <button onclick="nextPage(2)">VOLTAR</button>
+    </div>
+
+    <div id="page4" class="page">
+        <h2>Seu Orçamento</h2>
+        <div id="resultado" class="result-box">
+            </div>
+        
+        <button onclick="calcular(0)">VER VALOR AUTOESCOLA</button>
+        <button onclick="calcular(1)">VER VALOR TAXAS</button>
+        <button class="primary" onclick="calcular(2)">VALOR TOTAL</button>
+        
+        <button class="success" onclick="window.print()">SALVAR PDF / IMPRIMIR</button>
+        <button class="success" style="background:#25d366" onclick="contactar()">ENTRAR EM CONTATO (WHATSAPP)</button>
+        <button class="danger" onclick="location.reload()">NOVO ORÇAMENTO</button>
+    </div>
+</div>
+
+<script>
+    let categoriaId = -1;
+    let categoriaNome = "";
+
+    function nextPage(num) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page' + num).classList.add('active');
+        
+        // Lógica de visibilidade dos campos de aula
+        if(num === 3) {
+            document.getElementById('divAulasA').style.display = (categoriaId==0||categoriaId==2||categoriaId==3) ? 'block' : 'none';
+            document.getElementById('divAulasB').style.display = (categoriaId==1||categoriaId==2||categoriaId==4) ? 'block' : 'none';
+        }
+    }
+
+    function setCategoria(id, nome) {
+        categoriaId = id;
+        categoriaNome = nome;
+        nextPage(3);
+    }
+
+    // Lógica de valores extraída do seu código Qt
+    const valorBaseA = (a) => { 
+        const v = {2:300, 4:475, 6:650.10, 8:825.12, 10:1000}; 
+        return v[a] || 0; 
+    };
+    const valorBaseB = (a) => { 
+        const v = {2:300, 4:525, 6:750, 8:974.96, 10:1200}; 
+        return v[a] || 0; 
+    };
+
+    function obterTaxas(tipo) {
+        if (tipo <= 1) return {total: 834.23, detalhe: "Exame Toxicologico: R$ 120,00<br>Exame Clinico: R$ 180,00<br>Taxa Biometria: R$ 239,46<br>Taxa Prova Prática: R$ 144,87<br>Monitoramento: R$ 29,90<br>Aluguel Veiculo: R$ 120,00"};
+        if (tipo == 2) return {total: 1010.21, detalhe: "Exame Toxicologico: R$ 120,00<br>Exame Clinico: R$ 180,00<br>Taxa Biometria: R$ 239,46<br>Taxa Prova Prática AB: R$ 220,45<br>Monitoramento: R$ 29,90<br>Aluguel Veiculos (A e B): R$ 240,00"};
+        return {total: 510.75, detalhe: "Exame Clinico: R$ 90,00<br>Taxa Biometria: R$ 270,85<br>Monitoramento: R$ 29,90<br>Aluguel Veiculo: R$ 120,00"};
+    }
+
+    function calcular(modo) {
+        const aulasA = parseInt(document.getElementById('cbAulasA').value);
+        const aulasB = parseInt(document.getElementById('cbAulasB').value);
+        let vAulas = 0;
+        let vServico = 0;
+        let html = "<strong>" + categoriaNome + "</strong><hr>";
+
+        // Cálculo Autoescola (Modo 0 ou 2)
+        if (modo !== 1) {
+            let totalEscola = 0;
+            let taxaExtra = 0;
+            
+            if (categoriaId==0||categoriaId==2||categoriaId==3) {
+                totalEscola += valorBaseA(aulasA);
+                if(categoriaId !== 2 && aulasA <= 4) taxaExtra += 100;
+            }
+            if (categoriaId==1||categoriaId==2||categoriaId==4) {
+                totalEscola += valorBaseB(aulasB);
+                if(categoriaId !== 2 && aulasB <= 4) taxaExtra += 100;
+            }
+            if (categoriaId == 2 && (aulasA + aulasB) <= 8) taxaExtra = 100;
+
+            vAulas = totalEscola + taxaExtra;
+            html += `<p>Total Autoescola: R$ ${vAulas.toFixed(2)}</p>`;
+        }
+
+        // Cálculo Taxas (Modo 1 ou 2)
+        if (modo !== 0) {
+            const t = obterTaxas(categoriaId);
+            vServico = t.total;
+            html += `<div class="taxa-detalhe"><strong>Taxas Detran/Clínica:</strong><br>${t.detalhe}</div>`;
+            html += `<p>Total Taxas: R$ ${vServico.toFixed(2)}</p>`;
+        }
+
+        if (modo === 2) {
+            html += `<div class="valor-final">VALOR TOTAL: R$ ${(vAulas + vServico).toFixed(2)}</div>`;
+        }
+
+        document.getElementById('resultado').innerHTML = html;
+    }
+
+    function contactar() {
+        window.open("https://wa.me/5588999138424?text=Olá, gerei um orçamento no site e gostaria de tirar dúvidas sobre a " + categoriaNome, "_blank");
+    }
+</script>
+
 </body>
 </html>
